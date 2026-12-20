@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>小窩</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#fff4e6">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon.svg">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="小窩">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffd8a8,#1d1410);--ink:light-dark(#2a1a10,#fbeee2);--room:light-dark(#fff4e6,#2c211b);--accent:#e8542f;--soft:light-dark(#ffe9cf,#3a2b22);--line:light-dark(#2a1a10,#fbeee2)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans TC",system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.wrap{max-width:1100px;margin:auto;padding:28px 16px 48px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,380px);gap:40px;align-items:start}
+@media(max-width:820px){.wrap{grid-template-columns:minmax(0,1fr)}.side{order:2}}
+h1{font-size:clamp(32px,5vw,48px);line-height:1.05;margin:0 0 12px;font-weight:900}
+.side p{margin:0 0 14px;max-width:60ch}
+.note{font-size:13px;opacity:.75}
+.up{display:flex;align-items:center;justify-content:center;cursor:pointer;text-align:center}
+.big{background:var(--ink);color:var(--bg);border:0;border-radius:14px;padding:14px 18px;min-height:48px;font-weight:700;width:100%;margin:6px 0}
+.ghost{background:transparent;border:2px solid var(--ink);border-radius:14px;padding:12px 18px;min-height:48px;font-weight:700;width:100%;margin:6px 0}
+@media(max-width:600px),(display-mode:standalone){
+body{background:var(--room)}.wrap{padding:0;display:block;max-width:none}.side{display:none}
+.phone{width:100%!important;height:100dvh!important;max-height:none!important;aspect-ratio:auto!important;border-radius:0!important;padding:0!important;box-shadow:none!important;background:var(--room)!important}
+.scr,.lock{border-radius:0!important}.bar{display:none!important}
+.scr{padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)}
+}
+.phone{width:min(100%,380px);margin:auto;aspect-ratio:9/19;max-height:820px;background:#111;border-radius:48px;padding:12px;box-shadow:0 30px 60px rgba(0,0,0,.25);position:relative}
+.scr{height:100%;border-radius:38px;overflow:hidden;background:var(--room);position:relative;display:flex;flex-direction:column}
+.bar{display:flex;justify-content:space-between;padding:14px 26px 4px;font-size:13px;font-weight:700}
+.top{display:flex;align-items:center;justify-content:space-between;padding:6px 18px}
+.name{font-size:22px;font-weight:900;background:none;border:0;padding:4px 0;text-align:start}
+.mood{font-size:13px;opacity:.8}
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 14px;padding:2px 18px 8px;font-size:13px}
+.st{display:grid;grid-template-columns:3em minmax(0,1fr) 2em;align-items:center;gap:6px}
+.st i{height:8px;border-radius:4px;background:var(--soft);overflow:hidden;display:block}
+.st i b{display:block;height:100%;width:0;background:var(--ink);border-radius:4px;transition:width .6s,background .3s}
+.st i b.hi{background:var(--accent)}.st i b.md{background:#f2a65a}
+.st span{text-align:end;font-variant-numeric:tabular-nums;opacity:.75}
+.real{width:78%;aspect-ratio:1;border-radius:24px;overflow:hidden;position:relative;z-index:1;box-shadow:0 10px 24px rgba(0,0,0,.18)}
+.real img,.real video{width:100%;height:100%;object-fit:cover;display:block}
+.ico img{width:100%;height:100%;object-fit:cover;border-radius:11px}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding:4px 14px 8px;scrollbar-width:none}
+.tabs button{flex:none;border:2px solid var(--line);background:transparent;border-radius:999px;padding:6px 14px;min-height:40px;font-size:14px;font-weight:700}
+.tabs button[aria-pressed=true]{background:var(--ink);color:var(--room)}
+.stage{flex:1;position:relative;display:grid;place-items:center;touch-action:none;user-select:none;-webkit-user-select:none}
+.stage svg{width:78%;max-height:100%;transition:transform .3s}
+.floor{position:absolute;left:0;right:0;bottom:0;height:36%;background:var(--soft)}
+.stage svg{position:relative;z-index:1}
+.say{position:absolute;top:8%;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--room);padding:6px 16px;border-radius:18px;font-weight:900;font-size:20px;opacity:0;transition:opacity .25s;z-index:3;white-space:nowrap}
+.say.on{opacity:1}
+.heart{position:absolute;z-index:4;font-size:24px;color:var(--accent);pointer-events:none;animation:up 1.2s ease-out forwards}
+@keyframes up{to{transform:translateY(-90px) scale(1.4);opacity:0}}
+.wig{animation:wig .5s}
+@keyframes wig{25%{transform:rotate(-5deg)}75%{transform:rotate(5deg)}}
+.hop{animation:hop .5s 2}
+@keyframes hop{50%{transform:translateY(-28px)}}
+.zz #pet>*{transform:scale(.92);filter:brightness(.75)}
+.br{animation:br 3.4s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 100%}
+@keyframes br{50%{transform:scaleY(1.025)}}
+.bl{animation:bl 4.6s infinite;transform-box:fill-box;transform-origin:center}
+@keyframes bl{0%,93%,100%{transform:scaleY(1)}96%{transform:scaleY(.08)}}
+.sw{animation:sw 2.8s ease-in-out infinite;transform-box:fill-box;transform-origin:0% 100%}
+@keyframes sw{50%{transform:rotate(-4deg)}}
+.tg{transform-origin:176px 72px;animation:tg 2.6s infinite}
+@keyframes tg{0%,62%,100%{transform:scaleX(0)}70%,86%{transform:scaleX(1)}78%{transform:scaleX(.6)}}
+.zz .bl{animation:none;transform:scaleY(.08)}.zz .sw,.zz .tg{animation:none}.zz .tg{transform:scaleX(0)}
+.ck{transition:transform .4s;transform-box:fill-box;transform-origin:center}.puff .ck{transform:scale(1.4)}
+.acts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;padding:12px 14px}
+.acts button{border:0;background:var(--soft);border-radius:18px;min-height:64px;padding:8px 4px;font-size:14px;font-weight:700;display:flex;flex-direction:column;align-items:center;gap:2px}
+.acts svg{width:26px;height:26px}
+.help{margin:0 14px 18px;background:transparent;border:0;font-size:13px;text-decoration:underline;opacity:.75;min-height:36px}
+.lock{position:absolute;inset:0;background:linear-gradient(#2b3a55,#0f1626);color:#fff;display:none;flex-direction:column;align-items:center;padding-top:70px;z-index:10;border-radius:38px}
+.lock.on{display:flex}
+.clock{font-size:72px;font-weight:700;line-height:1}
+.date{opacity:.8;margin-bottom:30px}
+.ntf{width:90%;background:rgba(255,255,255,.88);color:#111;border-radius:20px;padding:12px 14px;display:flex;gap:12px;align-items:center;border:0;text-align:start;animation:drop .4s}
+@keyframes drop{from{transform:translateY(-40px);opacity:0}}
+.ntf b{display:block;font-size:13px;opacity:.6;font-weight:700}
+.ntf span{font-size:20px;font-weight:900}
+.ico{width:42px;height:42px;border-radius:11px;background:var(--accent);display:grid;place-items:center;flex:none}
+.ico svg{width:30px;height:30px}
+.hint{margin-top:auto;margin-bottom:40px;font-size:13px;opacity:.7}
+.sheet{position:absolute;left:0;right:0;bottom:0;background:var(--room);border-top:2px solid var(--line);border-radius:28px 28px 0 0;padding:20px;z-index:9;transform:translateY(100%);transition:transform .3s}
+.sheet.on{transform:none}
+#set,#vid,#np{max-height:92%;overflow-y:auto}
+#vid .big,#np .ghost{width:100%}#np .big,#vid .big{background:var(--ink);color:var(--room);border:0}
+.slot{display:grid;grid-template-columns:56px minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--soft)}
+.th{width:56px;height:56px;border-radius:12px;background:var(--soft);overflow:hidden;display:grid;place-items:center;font-size:12px;opacity:.9}
+.th video,.th img{width:100%;height:100%;object-fit:cover}
+.slot b{display:block;font-size:15px}.slot small{font-size:13px;opacity:.7}
+.sb{display:flex;gap:6px}.sb button{border:2px solid var(--line);background:transparent;border-radius:12px;min-height:44px;padding:0 12px;font-size:14px;font-weight:700}
+.fl{display:block;font-size:14px;font-weight:700;margin:10px 0 4px}
+#npn,#npb{width:100%;font:inherit;font-size:16px;min-height:48px;padding:8px 12px;border:2px solid var(--line);border-radius:12px;background:transparent;color:inherit}
+.dang{background:transparent;border:0;color:var(--accent);font-weight:700;min-height:44px;margin:8px 0;text-decoration:underline}
+.tabs .add{border-style:dashed}
+.brd{padding-top:0}.brd button{min-height:36px;padding:4px 12px;font-size:13px;border-width:1.5px}.brd:empty{display:none}
+.ph{cursor:pointer;color:var(--ink)}
+#set .big,#set .ghost{background:transparent;color:var(--ink);border:2px solid var(--line)}#set #sc,#set #sim{background:var(--ink);color:var(--room);border:0}
+.gear{background:none;border:0;width:44px;height:44px;display:grid;place-items:center;margin-inline-start:auto}.gear svg{width:24px;height:24px}
+.top{gap:10px}
+.sheet h2{font-size:20px;margin:0 0 8px}
+.sheet ul{padding:0;list-style:none;margin:0 0 12px}
+.sheet li{padding:8px 0;border-bottom:1px solid var(--soft);font-size:15px}
+.sheet li b{display:block}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="side">
+<h1>小窩</h1>
+<p>一隻會叫你的小動物。通知不寫字，只有牠的叫聲。</p>
+<p>先挑一隻動物，摸摸牠、餵牠、陪牠玩。右上角的齒輪裡可以模擬推播和切換加速展示。</p><p>在手機上打開，畫面會變成全螢幕的 App。</p>
+<p class="note">右上角的攝影機是影片區：可以為每個動作各放一段短片（待機、摸摸、餵食、陪玩、睡覺），也能放一段叫聲。按分頁最後的「＋ 新增」，可以加入自己喜歡的動物、以前養過的寵物或喜歡的角色。影片只存在這台裝置上。</p>
+<p class="note">四個指標會隨時間變化。開著加速展示時大約兩三分鐘就會餓，關掉後按真實時間走，大約八小時。蛇餓得最慢，鸚鵡最容易無聊。心情最低只到 40：牠會想你，但不會難過到生病。開著自動推播時，牠有需要才會叫你。</p>
+<p class="note">內建的真實動物影片來自 Pexels（免費授權，可商用），打開網頁時直接串流播放。聲音是瀏覽器即時合成的。名字和指標會存在這台裝置上。</p>
+<p class="note">設計原則：動物永遠不會死、不會生病、不會離家出走。你很久沒來，牠只會在門口等你，看到你就很開心。</p>
+</div>
+<div class="phone">
+<div class="scr" id="scr">
+<div class="bar"><span id="t1">21:17</span><span>●●● 5G</span></div>
+<div class="top"><button class="name" id="nm" aria-label="幫牠改名字">麻糬</button><span class="mood" id="md">剛睡醒</span><button class="gear" id="vb" aria-label="影片區"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="2" y="5" width="14" height="14" rx="3"/><path d="M16 10l6-3v10l-6-3z"/></svg></button><button class="gear" id="gb" aria-label="設定" style="margin-inline-start:0"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></div>
+<div class="stats" id="stats" aria-live="off"></div>
+<div class="tabs" id="tabs" role="group" aria-label="選擇動物"></div>
+<div class="tabs brd" id="brd" role="group" aria-label="選擇品種"></div>
+<div class="stage" id="stage"><div class="floor"></div><div class="say" id="say">喵～</div><div id="pet"></div></div>
+<div class="acts" id="acts"></div>
+<button class="help" id="hb">想找人說說話嗎？</button>
+<div class="sheet" id="set" role="dialog" aria-label="設定">
+<h2>設定</h2>
+<button class="big" id="sim">模擬一則推播通知</button>
+<button class="ghost" id="auto">自動推播：關</button>
+<button class="ghost" id="vo">打開這隻的影片區</button>
+<button class="ghost" id="real">真實影片：開</button>
+<button class="ghost" id="fast">加速展示：開</button>
+<button class="ghost" id="perm">開啟系統通知</button>
+<p class="note">裝到主畫面後，牠有需要時會用系統通知叫你。網頁通知目前不能自訂聲音，所以系統通知是預設提示音；打開 App 時才會聽到動物叫聲。</p>
+<button class="big" id="sc">完成</button>
+</div>
+<div class="sheet" id="vid" role="dialog" aria-label="影片區">
+<h2 id="vt">影片區</h2>
+<p class="note">放你喜歡的動物、曾經陪過你的寵物，或喜歡的卡通角色。每個動作各放一段短片，沒放的動作就繼續播待機影片。動作影片會帶原本的聲音播放。</p>
+<div id="slots"></div>
+<input type="file" id="vf" hidden>
+<div id="cdel"></div>
+<button class="big" id="vc">完成</button>
+</div>
+<div class="sheet" id="np" role="dialog" aria-label="新增動物">
+<h2>新增一位夥伴</h2>
+<p class="note">可以是你現在養的、以前陪過你的，或者任何你喜歡的角色。</p>
+<label class="fl" for="npn">名字</label>
+<input id="npn" maxlength="8" placeholder="例如：小黑">
+<label class="fl" for="npb">預設叫聲</label>
+<select id="npb"><option value="cat">像貓</option><option value="dog">像狗</option><option value="snake">像蛇</option><option value="bird">像鳥</option><option value="ham">像倉鼠</option><option value="none">不要預設叫聲，我自己上傳</option></select>
+<button class="big" id="npo">建立，接著放影片</button>
+<button class="ghost" id="npc">取消</button>
+</div>
+<div class="sheet" id="sheet" role="dialog" aria-label="求助專線">
+<h2>有人可以陪你聊</h2>
+<ul>
+<li><b>台灣 安心專線</b>1925（24 小時，免付費）</li>
+<li><b>香港 撒瑪利亞防止自殺會</b>2389 2222（24 小時）</li>
+<li><b>中國大陸 心理援助熱線</b>12356</li>
+<li><b>緊急狀況</b>台灣 119／110・香港 999・中國大陸 120／110</li>
+</ul>
+<button class="big" id="hc">我知道了</button>
+</div>
+<div class="lock" id="lock">
+<div class="clock" id="t2">21:17</div>
+<div class="date" id="dt"></div>
+<button class="ntf" id="ntf"><div class="ico" id="nico"></div><div><b>小窩・現在</b><span id="ntxt">喵～</span></div></button>
+<div class="hint">點通知回到小窩</div>
+</div>
+</div>
+</div>
+</div>
+<script src="app.js"></script>
+</body>
+</html>
